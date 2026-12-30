@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#ff9eb5" />
+  <title>🦄 FaunaDex 100 — Tebak Hewan PWA</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icons/icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <button id="brandHomeBtn" class="brand" type="button" aria-label="Kembali ke Beranda">
+      <span class="brand-emoji" aria-hidden="true">🦄</span>
+      <span class="brand-text">FaunaDex 100</span>
+    </button>
+
+    <nav class="top-actions" aria-label="Navigasi utama">
+      <button class="chip-btn is-active" type="button" data-screen="homeScreen">🏠 Beranda</button>
+      <button class="chip-btn" type="button" data-screen="dexScreen">📚 Indeks</button>
+      <button class="chip-btn" type="button" data-screen="badgeScreen">🏅 Badge</button>
+      <button id="sfxToggleBtn" class="chip-btn" type="button" aria-pressed="true">🔊 Suara ON</button>
+    </nav>
+  </header>
+
+  <main class="app-shell">
+    <!-- 1. BERANDA -->
+    <section id="homeScreen" class="screen is-active">
+      <div class="hero-card">
+        <div class="hero-badge">✨ 100 Hewan Modern · 5 Kelas</div>
+        <h1>Tebak Hewan Seru &amp; Ramah Anak!</h1>
+        <p class="hero-desc">
+          Jelajahi mamalia, burung, ikan, reptil, dan amfibi. Buka indeksnya, kumpulkan badge,
+          atau main bareng teman dalam mode 2 Pemain.
+        </p>
+
+        <div class="hero-stats">
+          <div class="stat-pill"><span>📚 Terbuka</span><strong id="homeUnlocked">0 / 100</strong></div>
+          <div class="stat-pill"><span>🔥 Runtun</span><strong id="homeStreak">0</strong></div>
+          <div class="stat-pill"><span>🏅 Badge</span><strong id="homeBadges">0</strong></div>
+        </div>
+
+        <div class="hero-actions">
+          <button id="startSetupBtn" class="btn btn-primary btn-lg" type="button">▶️ Mulai Main</button>
+          <button id="goDexFromHomeBtn" class="btn btn-soft btn-lg" type="button">📚 Buka Indeks</button>
+        </div>
+      </div>
+
+      <div class="class-strip" id="homeClassSummary"></div>
+    </section>
+
+    <!-- 2. PENGATURAN PERMAINAN -->
+    <section id="setupScreen" class="screen">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>⚙️ Pengaturan Permainan</h2>
+          <button class="btn btn-ghost" type="button" data-screen="homeScreen">🏡 Beranda</button>
+        </div>
+
+        <div class="setup-group">
+          <label class="group-label">1. Kelas Hewan</label>
+          <div id="classPicker" class="pill-grid"></div>
+        </div>
+
+        <div class="setup-group">
+          <label class="group-label">2. Cara Menebak</label>
+          <div class="pill-grid" id="clueModePicker">
+            <button class="choice-pill is-active" type="button" data-clue="photo">🖼️ Gambar Jelas</button>
+            <button class="choice-pill" type="button" data-clue="blur">🔍 Ciri + Buram Ringan</button>
+          </div>
+        </div>
+
+        <div class="setup-group">
+          <label class="group-label">3. Mode Permainan</label>
+          <div class="pill-grid" id="playModePicker">
+            <button class="choice-pill is-active" type="button" data-mode="relaxed">🌿 Santai</button>
+            <button class="choice-pill" type="button" data-mode="timed">⏱️ Tantangan Waktu</button>
+            <button class="choice-pill" type="button" data-mode="survival">💖 Bertahan Hidup</button>
+            <button class="choice-pill" type="button" data-mode="2p">👥 2 Pemain Bergantian</button>
+          </div>
+        </div>
+
+        <div class="setup-group">
+          <label class="group-label">4. Tingkat Kesulitan</label>
+          <div class="pill-grid" id="diffPicker">
+            <button class="choice-pill" type="button" data-diff="easy">🌱 Mudah</button>
+            <button class="choice-pill is-active" type="button" data-diff="normal">⭐ Normal</button>
+            <button class="choice-pill" type="button" data-diff="hard">🚀 Sulit</button>
+          </div>
+        </div>
+
+        <div class="setup-footer">
+          <button id="launchGameBtn" class="btn btn-primary btn-lg" type="button">🚀 Gas Main!</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. PERMAINAN -->
+    <section id="gameScreen" class="screen">
+      <div class="hud-bar">
+        <div class="hud-left">
+          <span class="hud-tag" id="hudTurn">👤 Solo</span>
+          <span class="hud-tag" id="hudClass">🌈 Semua Kelas</span>
+          <span class="hud-tag" id="hudMode">🌿 Santai</span>
+        </div>
+        <div class="hud-right">
+          <span class="hud-metric">🔥 <strong id="hudStreak">0</strong></span>
+          <span class="hud-metric">⭐ <strong id="hudScore">0</strong></span>
+          <span class="hud-metric" id="hudExtraWrap">✨ <strong id="hudExtra">Santai</strong></span>
+          <button class="btn btn-ghost btn-sm" type="button" data-screen="homeScreen">🏡 Beranda</button>
+        </div>
+      </div>
+
+      <article class="quiz-card">
+        <div class="quiz-top">
+          <span id="questionCounter" class="muted">Soal #1</span>
+          <span id="questionDiffBadge" class="badge-soft">Normal</span>
+        </div>
+
+        <div class="photo-frame">
+          <img id="quizPhoto" class="quiz-photo" alt="Foto hewan" />
+          <div id="photoFallback" class="photo-fallback" hidden>
+            <span>📷 Foto belum termuat</span>
+            <button id="retryPhotoBtn" class="btn btn-soft btn-sm" type="button">🔄 Muat Ulang</button>
+          </div>
+        </div>
+
+        <div id="cluesBox" class="clues-box" hidden>
+          <h3>🔎 Ciri-ciri Hewan</h3>
+          <ul id="cluesList"></ul>
+        </div>
+
+        <div id="optionsGrid" class="options-grid"></div>
+
+        <div class="feedback-bar">
+          <p id="feedbackText" class="feedback-text">Pilih jawabanmu ya! ✨</p>
+          <p id="factText" class="fact-text"></p>
+        </div>
+
+        <div class="quiz-actions">
+          <button id="nextQuestionBtn" class="btn btn-primary" type="button" disabled>➡️ Soal Berikutnya</button>
+          <button id="changeSetupBtn" class="btn btn-soft" type="button" data-screen="setupScreen">⚙️ Ganti Mode</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- 4. INDEKS 100 HEWAN -->
+    <section id="dexScreen" class="screen">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>📚 Indeks Hewan</h2>
+            <p id="dexProgressText" class="muted">0 / 100 hewan terbuka</p>
+          </div>
+          <button class="btn btn-ghost" type="button" data-screen="homeScreen">🏡 Beranda</button>
+        </div>
+
+        <div id="dexClassTabs" class="pill-grid dex-tabs"></div>
+        <div id="dexGrid" class="dex-grid"></div>
+      </div>
+    </section>
+
+    <!-- 5. BADGE PENCAPAIAN -->
+    <section id="badgeScreen" class="screen">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>🏅 Badge Pencapaian</h2>
+            <p class="muted">Kumpulkan pencapaian dari runtun jawaban, kelas, dan indeks hewan.</p>
+          </div>
+          <button class="btn btn-ghost" type="button" data-screen="homeScreen">🏡 Beranda</button>
+        </div>
+        <div id="badgeGrid" class="badge-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL ENSIKLOPEDIA MINI -->
+  <dialog id="encyclopediaModal" class="modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span id="modalClassTag" class="badge-soft">Kelas</span>
+        <button id="closeModalBtn" class="btn btn-ghost btn-sm" type="button">✖️ Tutup</button>
+      </div>
+      <img id="modalPhoto" class="modal-photo" alt="" />
+      <h3 id="modalName">Nama Hewan</h3>
+      <ul id="modalClues" class="modal-clues"></ul>
+      <div class="fun-fact-box">
+        <strong>✨ Fakta Unik Kelas:</strong>
+        <p id="modalClassFact"></p>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
